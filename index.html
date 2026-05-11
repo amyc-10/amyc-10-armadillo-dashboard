@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armadillo — Analytics Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
+:root{
+  --espresso:#1E1912;--bark:#2A2318;--mid-bark:#3D3327;
+  --sand:#C4A882;--sandL:#EDE4D8;--linen:#FAF7F3;
+  --gold:#C49A52;--goldL:#F5EAD4;
+  --sage:#7A9B7C;--sageL:#E4EEE4;
+  --terra:#B05C3C;--terraL:#F4E4DC;--terraXL:#FCEEE5;
+  --ochre:#A87840;--ochreL:#F5EADC;
+  --stone:#8C8074;--stoneL:#ECEAE6;
+  --char:#2C2420;--mid:#5C4F44;--muted:#9A8E84;
+  --border:#E0D8CF;--bg:#F8F4EF;--bg2:#F0EBE2;--white:#FFFFFF;
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fb:'DM Sans',system-ui,sans-serif;
+  --r:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fb);background:var(--bg);color:var(--char);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* Top nav */
+.nav{background:var(--espresso);height:54px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.brand{display:flex;align-items:baseline;gap:10px}
+.wm{font-family:var(--fd);font-size:19px;font-weight:500;color:var(--sand);letter-spacing:.12em}
+.nsub{font-size:11px;color:var(--stone);letter-spacing:.04em}
+.nr{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--stone);flex-wrap:wrap;justify-content:flex-end}
+.ld{width:6px;height:6px;border-radius:50%;background:var(--sage);display:inline-block;margin-right:5px;animation:blink 2s infinite}
+.fresh{display:inline-block;font-size:9.5px;background:rgba(122,155,124,.18);color:var(--sage);padding:2px 7px;border-radius:3px;font-weight:500;letter-spacing:.04em;border:1px solid rgba(122,155,124,.3)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Date toggle row */
+.toggle-row{background:var(--mid-bark);padding:10px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.04)}
+.toggle-label{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:500;margin-right:4px}
+.toggle{padding:6px 12px;font-size:11px;font-weight:500;color:var(--stone);background:transparent;border:1px solid rgba(255,255,255,.08);border-radius:4px;cursor:pointer;letter-spacing:.03em;transition:.2s;font-family:var(--fb)}
+.toggle:hover{color:var(--sandL);border-color:rgba(255,255,255,.18)}
+.toggle.on{background:var(--sand);color:var(--bark);border-color:var(--sand);font-weight:600}
+.toggle-meta{margin-left:auto;font-size:10.5px;color:var(--muted);font-style:italic}
+.toggle-meta b{color:var(--sandL);font-weight:500;font-style:normal}
+
+/* Region tabs */
+.tabs{background:var(--bark);padding:0 24px;display:flex}
+.tab{padding:13px 18px 11px;font-size:11.5px;font-weight:500;color:var(--stone);cursor:pointer;border-bottom:2.5px solid transparent;text-transform:uppercase;letter-spacing:.06em;user-select:none;white-space:nowrap;transition:.2s}
+.tab:hover{color:var(--sandL)}
+.tab.on{color:var(--sand);border-bottom-color:var(--sand)}
+
+/* Views */
+.view{display:none;padding:22px 24px 56px;max-width:1400px;margin:0 auto}
+.view.on{display:block}
+.vh{background:var(--espresso);border-radius:var(--r);padding:20px 24px 18px;margin-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;position:relative;overflow:hidden;flex-wrap:wrap;gap:12px}
+.vh::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.vh.au::before{background:linear-gradient(90deg,var(--terra),var(--gold))}
+.vh.us::before{background:linear-gradient(90deg,var(--sand),var(--gold))}
+.vh.gl::before{background:linear-gradient(90deg,var(--terra),var(--sand),var(--sage))}
+.vht{font-family:var(--fd);font-size:30px;font-weight:300;color:white;line-height:1;margin-bottom:5px}
+.vhs{font-size:11.5px;color:var(--stone);letter-spacing:.02em}
+.bgs{display:flex;gap:5px;flex-wrap:wrap}
+.bg{font-size:9.5px;padding:3px 8px;border-radius:3px;font-weight:500;letter-spacing:.04em}
+.bg.bau{background:rgba(176,92,60,.22);color:#E8A07E}
+.bg.bus{background:rgba(196,168,130,.22);color:var(--sand)}
+.bg.bgl{background:rgba(122,155,124,.22);color:#A0C4A2}
+.bg.bsm{background:rgba(255,255,255,.06);color:var(--stone)}
+
+/* Section labels */
+.slbl{font-family:var(--fd);font-size:18px;font-weight:500;color:var(--bark);margin:18px 0 9px;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+
+/* KPI grid */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-bottom:14px}
+.kc{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden;transition:.18s}
+.kc::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px}
+.kc.gold::before{background:var(--gold)}
+.kc.terra::before{background:var(--terra)}
+.kc.sage::before{background:var(--sage)}
+.kc.ochre::before{background:var(--ochre)}
+.kc.sand::before{background:var(--sand)}
+.kc.stone::before{background:var(--stone)}
+.kl{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;font-weight:500}
+.kv{font-family:var(--fd);font-size:26px;font-weight:400;color:var(--char);line-height:1;margin-bottom:4px}
+.ks{font-size:10.5px;color:var(--mid)}
+.ks.g{color:#3D6B3F}.ks.r{color:var(--terra)}.ks.a{color:var(--ochre)}
+
+/* Cards */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.ct{font-family:var(--fd);font-size:13.5px;font-weight:500;color:var(--bark);margin-bottom:11px;display:flex;align-items:center;gap:8px;letter-spacing:.01em}
+.ccy{font-size:9.5px;color:var(--muted);font-family:var(--fb);background:var(--bg2);padding:2px 6px;border-radius:3px;letter-spacing:.06em;font-weight:500}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media (max-width:780px){.g2{grid-template-columns:1fr}}
+
+/* Daily revenue table */
+.rev-summary{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--linen);border-radius:5px;margin-bottom:8px;font-size:11px;color:var(--mid)}
+.rev-summary .v{font-family:var(--fd);font-size:15px;color:var(--bark);font-weight:500;margin-left:4px}
+.rev-summary .vt{color:var(--terra);font-weight:500;margin-left:4px}
+.rev-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.rev-tbl td{padding:3px 4px;vertical-align:middle}
+.rev-tbl .rev-d{color:var(--mid);width:60px;font-size:10.5px}
+.rev-tbl .rev-bar-c{padding:3px 6px}
+.rev-bar-bg{background:var(--bg2);border-radius:2px;height:6px;overflow:hidden}
+.rev-bar-fg{height:100%;border-radius:2px;transition:width .35s ease-out}
+.rev-tbl .rev-v{text-align:right;font-family:var(--fd);font-size:13px;color:var(--char);font-weight:500;width:90px}
+.rev-tbl .rev-tx{text-align:right;color:var(--muted);width:32px}
+.rev-tbl tr.zero .rev-v{color:var(--muted)}
+.rev-tbl tr.top{background:rgba(176,92,60,.04)}
+
+/* Channels table */
+.ch-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.ch-tbl th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--border)}
+.ch-tbl td{padding:7px 8px;border-bottom:1px solid var(--stoneL);font-size:11.5px}
+.ch-tbl th.r,.ch-tbl td.r{text-align:right}
+.ch-tbl tr:last-child td{border-bottom:none}
+
+/* Channel rank cells */
+.ch-rank{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--bg2);color:var(--muted);font-size:9.5px;font-weight:500;margin-right:6px}
+.ch-rank.t1{background:var(--terra);color:white}
+.ch-rank.t2{background:var(--ochre);color:white}
+.ch-rank.t3{background:var(--gold);color:white}
+
+/* Pages table */
+.pg-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.pg-tbl th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--border)}
+.pg-tbl td{padding:6px 8px;border-bottom:1px solid var(--stoneL);font-size:11.5px;vertical-align:middle}
+.pg-tbl th.r,.pg-tbl td.r{text-align:right}
+.pg-tbl tr:last-child td{border-bottom:none}
+.pg-title{font-weight:500;color:var(--char)}
+.sig{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:3px;font-weight:500;letter-spacing:.03em}
+.sig.sg{background:var(--sageL);color:#3D6B3F}
+.sig.sb{background:var(--terraL);color:var(--terra)}
+.sig.sw{background:var(--bg2);color:var(--muted)}
+.sig.sa{background:var(--ochreL);color:var(--ochre)}
+
+/* PM cards */
+.pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.pm-card{background:var(--linen);border:1px solid var(--border);border-radius:5px;padding:11px 13px}
+.pm-card.s{background:var(--sageL);border-color:rgba(122,155,124,.28)}
+.pm-card.o{background:var(--ochreL);border-color:rgba(168,120,64,.28)}
+.pm-card.r{background:var(--terraL);border-color:rgba(176,92,60,.28)}
+.pm-l{font-size:9.5px;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:500}
+.pm-v{font-family:var(--fd);font-size:22px;font-weight:500;color:var(--char);line-height:1}
+.pm-v small{font-size:9.5px;color:var(--muted);font-weight:400;margin-left:5px;letter-spacing:.04em;text-transform:uppercase;font-family:var(--fb)}
+.pm-v.r{color:var(--terra)}
+.pm-d{font-size:10.5px;color:var(--mid);margin-top:5px;line-height:1.5}
+.pm-foot{font-size:10.5px;color:var(--mid);padding:9px 12px;background:var(--sageL);border-radius:5px;margin-top:9px;line-height:1.5}
+.pm-foot.r{background:var(--terraL);border-left:3px solid var(--terra)}
+.pm-foot.s{background:var(--sageL);border-left:3px solid var(--sage)}
+
+/* Klaviyo mini */
+.kv-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:9px}
+.kv-mini{background:var(--linen);border:1px solid var(--border);border-radius:5px;padding:9px 11px}
+.kv-mini.o{background:var(--ochreL);border-color:rgba(168,120,64,.28)}
+.kv-mini.g{background:var(--sageL);border-color:rgba(122,155,124,.28)}
+.kv-mini-l{font-size:9px;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;font-weight:500}
+.kv-mini-v{font-family:var(--fd);font-size:18px;font-weight:500;color:var(--char);line-height:1}
+
+/* Loading / empty state */
+.loading{padding:60px 24px;text-align:center;color:var(--muted);font-size:13px}
+.loading-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sand);margin:0 3px;animation:bounce 1.4s infinite}
+.loading-dot:nth-child(2){animation-delay:.16s}
+.loading-dot:nth-child(3){animation-delay:.32s}
+@keyframes bounce{0%,80%,100%{transform:scale(.7);opacity:.5}40%{transform:scale(1);opacity:1}}
+
+.empty-msg{padding:30px 16px;text-align:center;color:var(--muted);font-style:italic;font-size:11.5px;background:var(--linen);border-radius:6px;border:1px dashed var(--border)}
+
+.error-banner{background:var(--terraL);border:1px solid rgba(176,92,60,.3);border-left:3px solid var(--terra);padding:11px 14px;border-radius:6px;margin:14px 0;font-size:11.5px;color:var(--terra)}
+
+/* Provenance footer */
+.provenance{margin-top:18px;background:var(--linen);border:1px dashed var(--border);border-radius:6px;padding:11px 14px}
+.provenance-h{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500;margin-bottom:5px}
+.provenance-b{font-size:11px;color:var(--mid);line-height:1.55}
+.provenance code{font-size:10px;background:var(--bg2);padding:1px 4px;border-radius:2px;font-family:ui-monospace,monospace}
+
+/* Routing badge */
+.routing-ok{display:inline-block;font-size:9px;background:rgba(122,155,124,.18);color:var(--sage);padding:1px 6px;border-radius:3px;font-weight:500;letter-spacing:.04em;border:1px solid rgba(122,155,124,.3);margin-left:6px}
+.routing-warn{display:inline-block;font-size:9px;background:rgba(176,92,60,.18);color:var(--terra);padding:1px 6px;border-radius:3px;font-weight:500;letter-spacing:.04em;margin-left:6px}
+
+/* Custom date row */
+.custom-row{background:var(--bark);padding:9px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.04)}
+.date-input{background:rgba(255,255,255,.06);color:var(--sandL);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:5px 9px;font-size:11.5px;font-family:var(--fb);outline:none}
+.date-input:focus{border-color:var(--sand);background:rgba(255,255,255,.10)}
+.date-input::-webkit-calendar-picker-indicator{filter:invert(.65) sepia(.2);cursor:pointer}
+
+/* Delta badges */
+.delta{display:inline-block;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:3px;letter-spacing:.03em;margin-left:6px;vertical-align:1px;font-family:var(--fb)}
+.delta.up{background:rgba(122,155,124,.18);color:#3D6B3F;border:1px solid rgba(122,155,124,.32)}
+.delta.dn{background:rgba(176,92,60,.18);color:var(--terra);border:1px solid rgba(176,92,60,.32)}
+.delta.flat{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+.delta-row{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.delta-row .dlbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.delta-bare{font-size:10px;color:var(--mid);margin-left:5px;font-weight:500}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <span class="wm">ARMADILLO</span>
+    <span class="nsub">Analytics</span>
+  </div>
+  <div class="nr">
+    <span><span class="ld"></span><span id="refresh-status">loading…</span></span>
+    <span class="fresh" id="data-window-pill">—</span>
+  </div>
+</nav>
+
+<div class="toggle-row">
+  <span class="toggle-label">Date window</span>
+  <div id="toggle-buttons"><!-- populated from _manifest.json --></div>
+  <button class="toggle" id="custom-btn" data-window="custom">Custom…</button>
+  <div class="toggle-meta">
+    Last refreshed <b id="refresh-time">—</b>
+  </div>
+</div>
+
+<div class="custom-row" id="custom-row" style="display:none">
+  <span class="toggle-label">Custom range</span>
+  <input type="date" id="custom-from" class="date-input">
+  <span style="color:var(--muted);font-size:11px">→</span>
+  <input type="date" id="custom-to" class="date-input">
+  <button class="toggle on" id="custom-apply">Apply</button>
+  <div class="toggle-meta" id="custom-meta">Pick any range within the last <b id="lookback-days">90</b> days.</div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-tab="au">🇦🇺 Australia</div>
+  <div class="tab" data-tab="us">🇺🇸 United States</div>
+  <div class="tab" data-tab="gl">Global</div>
+</div>
+
+<div id="content">
+  <div class="loading">
+    <div><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div>
+    <div style="margin-top:12px">Loading dashboard data…</div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// State + bootstrap
+// ============================================================================
+
+const C = {sand:'#C4A882',sage:'#7A9B7C',terra:'#B05C3C',ochre:'#A87840',
+           stone:'#8C8074',gold:'#C49A52',bark:'#4A3C2E',border:'#E0D8CF',
+           bg2:'#F0EBE2',muted:'#9A8E84',mid:'#5C4F44',linen:'#FAF7F3'};
+
+const FX_AUD_USD = 0.65;
+const state = {
+  manifest: null,
+  currentWindow: null,
+  currentTab: 'au',
+  cache: {},  // {windowKey: payload}
+  dailyGrain: null,  // {au: {...}, us: {...}} when available
+};
+
+async function init() {
+  try {
+    state.manifest = await fetchJSON('data/_manifest.json');
+  } catch (e) {
+    showError('Could not load _manifest.json. The data refresh job may not have run yet, or the JSON files are missing.');
+    return;
+  }
+  renderToggles();
+  document.getElementById('refresh-time').textContent = humanRefresh(state.manifest.refreshed_at);
+  document.getElementById('refresh-status').textContent = 'live · auto-refreshes daily';
+  
+  // Default to MTD if present, otherwise first window
+  const defaultKey = state.manifest.windows.find(w => w.key === 'mtd')?.key
+                  || state.manifest.windows[0]?.key;
+  if (defaultKey) await switchWindow(defaultKey);
+  else showError('No windows in manifest.');
+
+  // Tab clicks
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
+
+  // Custom picker wiring (only if daily-grain is available)
+  if (state.manifest.daily_grain?.available) {
+    setupCustomPicker();
+  } else {
+    document.getElementById('custom-btn').style.display = 'none';
+  }
+}
+
+async function fetchJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
+  return r.json();
+}
+
+function showError(msg) {
+  document.getElementById('content').innerHTML =
+    `<div class="view on"><div class="error-banner">⚠ ${msg}</div></div>`;
+}
+
+function humanRefresh(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const now = new Date();
+  const mins = Math.round((now - d) / 60000);
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 48) return `${hrs}h ago`;
+  return d.toLocaleDateString();
+}
+
+function renderToggles() {
+  const container = document.getElementById('toggle-buttons');
+  container.innerHTML = state.manifest.windows.map(w =>
+    `<button class="toggle" data-window="${w.key}">${escapeHtml(w.label)}</button>`
+  ).join(' ');
+  container.querySelectorAll('.toggle').forEach(btn => {
+    btn.addEventListener('click', () => switchWindow(btn.dataset.window));
+  });
+}
+
+async function switchWindow(key) {
+  document.querySelectorAll('.toggle').forEach(b =>
+    b.classList.toggle('on', b.dataset.window === key));
+  state.currentWindow = key;
+
+  // Loading state
+  document.getElementById('content').innerHTML =
+    `<div class="loading"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div>`;
+
+  let payload = state.cache[key];
+  if (!payload) {
+    try {
+      payload = await fetchJSON(`data/${key}.json`);
+      state.cache[key] = payload;
+    } catch (e) {
+      showError(`Could not load data for window "${key}". Has tonight's pull completed?`);
+      return;
+    }
+  }
+
+  document.getElementById('data-window-pill').textContent =
+    `${payload.window.label} · ${payload.window.start} → ${payload.window.end}`;
+
+  renderAll(payload);
+}
+
+function switchTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t =>
+    t.classList.toggle('on', t.dataset.tab === tab));
+  document.querySelectorAll('.view').forEach(v =>
+    v.classList.toggle('on', v.id === `view-${tab}`));
+}
+
+// ============================================================================
+// Custom date picker — aggregates from daily-grain JSON client-side
+// ============================================================================
+
+function setupCustomPicker() {
+  const dg = state.manifest.daily_grain;
+  const lookback = dg.lookback_days;
+  document.getElementById('lookback-days').textContent = lookback;
+  
+  const fromInput = document.getElementById('custom-from');
+  const toInput = document.getElementById('custom-to');
+  fromInput.min = dg.from; fromInput.max = dg.to;
+  toInput.min = dg.from; toInput.max = dg.to;
+  // Default: last 14 days
+  const to = new Date(dg.to);
+  const from = new Date(to); from.setDate(to.getDate() - 13);
+  fromInput.value = from.toISOString().slice(0,10);
+  toInput.value = dg.to;
+
+  document.getElementById('custom-btn').addEventListener('click', () => {
+    const row = document.getElementById('custom-row');
+    const isOpen = row.style.display !== 'none';
+    row.style.display = isOpen ? 'none' : 'flex';
+    if (!isOpen) {
+      document.getElementById('custom-btn').classList.add('on');
+    }
+  });
+  
+  document.getElementById('custom-apply').addEventListener('click', async () => {
+    const start = fromInput.value, end = toInput.value;
+    if (!start || !end || start > end) {
+      alert('Please pick a valid date range (from ≤ to).');
+      return;
+    }
+    await switchToCustomRange(start, end);
+  });
+}
+
+async function loadDailyGrain() {
+  if (state.dailyGrain) return state.dailyGrain;
+  const [au, us] = await Promise.all([
+    fetchJSON('data/daily/au.json'),
+    fetchJSON('data/daily/us.json'),
+  ]);
+  state.dailyGrain = { au, us };
+  return state.dailyGrain;
+}
+
+async function switchToCustomRange(start, end) {
+  // Visual state
+  document.querySelectorAll('.toggle').forEach(b => b.classList.remove('on'));
+  document.getElementById('custom-btn').classList.add('on');
+  state.currentWindow = `custom:${start}:${end}`;
+
+  document.getElementById('content').innerHTML =
+    `<div class="loading"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><div style="margin-top:12px">Aggregating ${start} → ${end}…</div></div>`;
+
+  try {
+    const dg = await loadDailyGrain();
+    const payload = aggregateRange(dg, start, end);
+    document.getElementById('data-window-pill').textContent =
+      `Custom · ${payload.window.start} → ${payload.window.end} · ${payload.window.days} day${payload.window.days===1?'':'s'}`;
+    renderAll(payload);
+  } catch (e) {
+    showError('Could not load daily-grain data for custom range. Has the nightly refresh run yet?');
+  }
+}
+
+function aggregateRange(dg, start, end) {
+  const startD = new Date(start), endD = new Date(end);
+  const days = Math.round((endD - startD) / 86400000) + 1;
+  
+  function aggregateRegion(regionData) {
+    const allDays = regionData.days || {};
+    const ga4 = { revenue:0, transactions:0, sessions:0, bnc_num:0 };
+    const bc  = { paid_orders:0, paid_revenue:0, abandoned_orders:0, abandoned_value:0 };
+    const meta = { spend:0, impressions:0, clicks:0, purchases:0, value:0 };
+    const gads = { spend:0, clicks:0, impressions:0, conversions:0, value:0 };
+    const dailyRev = [], dailyTx = [], dailySess = [];
+    
+    for (const [day, d] of Object.entries(allDays)) {
+      if (day < start || day > end) continue;
+      if (d.ga4) {
+        ga4.revenue += d.ga4.revenue || 0;
+        ga4.transactions += d.ga4.transactions || 0;
+        ga4.sessions += d.ga4.sessions || 0;
+        ga4.bnc_num += (d.ga4.bounce_rate || 0) * (d.ga4.sessions || 0);
+        dailyRev.push(d.ga4.revenue || 0);
+        dailyTx.push(d.ga4.transactions || 0);
+        dailySess.push(d.ga4.sessions || 0);
+      } else { dailyRev.push(0); dailyTx.push(0); dailySess.push(0); }
+      if (d.bc) {
+        bc.paid_orders += d.bc.paid_orders || 0;
+        bc.paid_revenue += d.bc.paid_revenue || 0;
+        bc.abandoned_orders += d.bc.abandoned_orders || 0;
+        bc.abandoned_value += d.bc.abandoned_value || 0;
+      }
+      if (d.meta) {
+        meta.spend += d.meta.spend || 0;
+        meta.impressions += d.meta.impressions || 0;
+        meta.clicks += d.meta.clicks || 0;
+        meta.purchases += d.meta.purchases || 0;
+        meta.value += d.meta.value || 0;
+      }
+      if (d.gads) {
+        gads.spend += d.gads.spend || 0;
+        gads.clicks += d.gads.clicks || 0;
+        gads.impressions += d.gads.impressions || 0;
+        gads.conversions += d.gads.conversions || 0;
+        gads.value += d.gads.value || 0;
+      }
+    }
+    return {
+      ga4: {
+        daily: {
+          daily_revenue: dailyRev,
+          daily_transactions: dailyTx,
+          daily_sessions: dailySess,
+          total_revenue: ga4.revenue,
+          total_transactions: ga4.transactions,
+          total_sessions: ga4.sessions,
+          total_conversions: 0,
+          weighted_bounce: ga4.sessions ? ga4.bnc_num / ga4.sessions : 0,
+        },
+        // Custom mode: aggregation limited to KPI totals + daily chart.
+        // Channels/pages/products require their categorical dimensions to
+        // be in the daily-grain pull; not in v1.
+        channels: [],
+        pages: [],
+      },
+      bc: {
+        ...bc,
+        currency: regionData.region === 'au' ? 'AUD' : 'USD',
+        store_hash: null,
+        routing_ok: null,
+        items: 0,
+        products_paid: [],
+        products_samples: [],
+        abandoned_carts: [],
+      },
+      meta: {
+        ...meta,
+        ctr: meta.impressions ? (meta.clicks / meta.impressions) * 100 : 0,
+        cpc: meta.clicks ? meta.spend / meta.clicks : 0,
+        roas: meta.spend ? meta.value / meta.spend : null,
+        conversion_value: meta.value,
+      },
+      gads: {
+        ...gads,
+        ctr: gads.impressions ? (gads.clicks / gads.impressions) * 100 : 0,
+        cpc: gads.clicks ? gads.spend / gads.clicks : 0,
+        roas: gads.spend ? gads.value / gads.spend : null,
+        conversion_value: gads.value,
+      },
+      klaviyo: null,  // Klaviyo not in daily-grain — preset-only
+    };
+  }
+
+  return {
+    window: { key: 'custom', label: 'Custom', start, end, days },
+    refreshed_at: dg.au.refreshed_at,
+    fx_aud_usd: dg.au.fx_aud_usd,
+    custom: true,  // flag so UI can show "Custom mode — limited aggregations" notice
+    au: aggregateRegion(dg.au),
+    us: aggregateRegion(dg.us),
+  };
+}
+
+// ============================================================================
+// Delta badges (MoM / YoY)
+// ============================================================================
+
+function deltaBadge(current, prev, suffix='') {
+  if (prev === null || prev === undefined || prev === 0 || current === null || current === undefined) {
+    return '';
+  }
+  const pct = ((current - prev) / Math.abs(prev)) * 100;
+  if (Math.abs(pct) < 0.1) return `<span class="delta flat">flat${suffix}</span>`;
+  const cls = pct > 0 ? 'up' : 'dn';
+  const arrow = pct > 0 ? '▲' : '▼';
+  return `<span class="delta ${cls}">${arrow} ${Math.abs(pct).toFixed(0)}%${suffix}</span>`;
+}
+
+function deltasRow(label, current, prev, yoy, fmt) {
+  // Renders a "vs prev: X · vs YoY: Y" caption under a KPI value.
+  if ((prev === undefined || prev === null) && (yoy === undefined || yoy === null)) return '';
+  const parts = [];
+  if (prev !== undefined && prev !== null) parts.push(`<span><span class="dlbl">vs prev</span> ${deltaBadge(current, prev)}</span>`);
+  if (yoy !== undefined && yoy !== null) parts.push(`<span><span class="dlbl">vs YoY</span> ${deltaBadge(current, yoy)}</span>`);
+  return parts.length ? `<div class="delta-row">${parts.join('')}</div>` : '';
+}
+
+// ============================================================================
+// Rendering
+// ============================================================================
+
+function renderAll(p) {
+  const html = `
+    ${renderRegionView('au', p)}
+    ${renderRegionView('us', p)}
+    ${renderGlobalView(p)}
+  `;
+  document.getElementById('content').innerHTML = html;
+  // Re-apply tab visibility
+  switchTab(state.currentTab);
+}
+
+function renderRegionView(region, p) {
+  const r = p[region];
+  const flag = region === 'au' ? '🇦🇺 Australia' : '🇺🇸 United States';
+  const cls = region;
+  const badge = region === 'au' ? 'bau' : 'bus';
+  const ccy = r.bc?.currency || (region === 'au' ? 'AUD' : 'USD');
+  const customNotice = p.custom ? `
+    <div class="error-banner" style="background:var(--linen);color:var(--mid);border-color:var(--border);border-left-color:var(--ochre)">
+      <b>Custom range mode:</b> aggregating ${p.window.days} days of daily-grain data. KPI cards, daily revenue, and paid-channel ROAS are computed from per-day totals.
+      Channels, page-level breakdowns, top products, abandoned-cart detail and Klaviyo campaign lists are only available in preset windows.
+    </div>` : '';
+  
+  return `<div id="view-${region}" class="view${region==='au'?' on':''}">
+    <div class="vh ${cls}">
+      <div>
+        <div class="vht">${flag}</div>
+        <div class="vhs">GA4 + BigCommerce + Klaviyo + Meta + Google Ads · ${p.window.start} → ${p.window.end} · ${p.window.days} day${p.window.days===1?'':'s'}</div>
+      </div>
+      <div class="bgs">
+        <span class="bg ${badge}">${region.toUpperCase()} Region</span>
+        <span class="bg bsm">${p.custom?'custom':'5 sources'} ↻</span>
+      </div>
+    </div>
+    ${customNotice}
+    ${renderKPIs(r, ccy, region)}
+    ${renderDailyRevenue(r, ccy)}
+    ${renderChannels(r)}
+    ${renderPages(r)}
+    ${renderSamplesPaid(r, ccy)}
+    ${renderPaidMarketing(r, ccy, region)}
+    ${renderKlaviyo(r)}
+    ${renderAbandonedCarts(r, ccy)}
+  </div>`;
+}
+
+function renderKPIs(r, ccy, region) {
+  const prev = r.previous_period;
+  const yoy = r.year_ago;
+  const cards = [];
+  if (r.ga4?.daily) {
+    cards.push(card('sage', 'GA4 Sessions', fmtNum(r.ga4.daily.total_sessions),
+                    `${pct(r.ga4.daily.weighted_bounce*100)}% bounce`,
+                    null, r.ga4.daily.total_sessions, prev?.ga4?.sessions, yoy?.ga4?.sessions));
+    cards.push(card('sand', 'GA4 Revenue', `${sym(ccy)}${fmtNum(r.ga4.daily.total_revenue)}`,
+                    `${r.ga4.daily.total_transactions} txns`, 'g',
+                    r.ga4.daily.total_revenue, prev?.ga4?.revenue, yoy?.ga4?.revenue));
+  }
+  if (r.bc) {
+    const routing = r.bc.routing_ok === true
+      ? '<span class="routing-ok">✓ routed</span>'
+      : (r.bc.routing_ok === false ? '<span class="routing-warn">⚠ check</span>' : '');
+    cards.push(card('gold', 'BC Confirmed', `${sym(r.bc.currency)}${fmtNum(r.bc.paid_revenue)}`,
+                    `${r.bc.paid_orders} orders${routing}`, null,
+                    r.bc.paid_revenue, prev?.bc?.paid_revenue, yoy?.bc?.paid_revenue));
+    if (r.bc.abandoned_orders > 0) {
+      cards.push(card('terra', 'BC Abandoned', `${sym(r.bc.currency)}${fmtNum(r.bc.abandoned_value)}`,
+                      `${r.bc.abandoned_orders} cart${r.bc.abandoned_orders===1?'':'s'}`, 'r',
+                      r.bc.abandoned_value, prev?.bc?.abandoned_value, yoy?.bc?.abandoned_value));
+    }
+    if (r.bc.paid_orders > 0) {
+      const aov = Math.round(r.bc.paid_revenue / r.bc.paid_orders);
+      cards.push(card('ochre', 'BC AOV', `${sym(r.bc.currency)}${fmtNum(aov)}`,
+                      'per order', 'a',
+                      aov, prev?.bc?.aov, yoy?.bc?.aov));
+    }
+  }
+  return `<div class="kgrid">${cards.join('')}</div>`;
+}
+
+function card(color, label, value, sub, subColor, currentVal, prevVal, yoyVal) {
+  const deltas = deltasRow(label, currentVal, prevVal, yoyVal);
+  return `<div class="kc ${color}">
+    <div class="kl">${label}</div>
+    <div class="kv">${value}</div>
+    <div class="ks${subColor ? ' '+subColor : ''}">${sub}</div>
+    ${deltas}
+  </div>`;
+}
+
+function renderDailyRevenue(r, ccy) {
+  if (!r.ga4?.daily?.daily_revenue?.length) return '';
+  const rev = r.ga4.daily.daily_revenue;
+  const tx = r.ga4.daily.daily_transactions;
+  const max = Math.max(...rev);
+  const total = rev.reduce((a,b)=>a+b,0);
+  const totalTx = tx.reduce((a,b)=>a+b,0);
+  const best = rev.indexOf(max);
+  const pfx = sym(ccy);
+  const rows = rev.map((v,i) => {
+    const pctW = max>0 ? (v/max*100).toFixed(0) : 0;
+    const isTop = v >= max*0.5;
+    const isZero = v===0;
+    return `<tr class="${isTop?'top':''} ${isZero?'zero':''}">
+      <td class="rev-d">Day ${i+1}</td>
+      <td class="rev-bar-c"><div class="rev-bar-bg"><div class="rev-bar-fg" style="width:${pctW}%;background:${isTop?C.terra:isZero?'transparent':C.sand}"></div></div></td>
+      <td class="rev-v">${pfx}${fmtNum(v)}</td>
+      <td class="rev-tx">${tx[i]}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="slbl">Daily revenue <span class="bg bsm">GA4</span></div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="ct">By day <span class="ccy">${ccy}</span></div>
+      <div class="rev-summary">
+        <span>Total <span class="v">${pfx}${fmtNum(total)}</span> · ${totalTx} txns</span>
+        <span>Best: <span class="vt">Day ${best+1} · ${pfx}${fmtNum(max)}</span></span>
+      </div>
+      <table class="rev-tbl"><tbody>${rows}</tbody></table>
+    </div>`;
+}
+
+function renderChannels(r) {
+  if (!r.ga4?.channels?.length) return '';
+  const rows = r.ga4.channels.slice(0,10).map((c,i) => {
+    const rankCls = i<3 ? `t${i+1}` : '';
+    return `<tr>
+      <td><span class="ch-rank ${rankCls}">${i+1}</span>${escapeHtml(c.channel)}</td>
+      <td class="r">${fmtNum(c.sessions)}</td>
+      <td class="r">${fmtNum(c.conversions)}</td>
+      <td class="r" style="color:${c.bounce_rate>0.7?C.terra:c.bounce_rate>0.5?C.ochre:C.sage}">${pct(c.bounce_rate*100)}%</td>
+    </tr>`;
+  }).join('');
+  return `<div class="slbl">Channel performance <span class="bg bsm">GA4 · session-default</span></div>
+    <div class="card" style="margin-bottom:14px">
+      <table class="ch-tbl">
+        <thead><tr><th>Channel</th><th class="r">Sessions</th><th class="r">Conv.</th><th class="r">Bounce</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderPages(r) {
+  if (!r.ga4?.pages?.length) return '';
+  const rows = r.ga4.pages.slice(0,10).map(p => {
+    const sigText = p.conversions>5 ? 'Top conv' : p.conversions>0 ? 'Strong' : p.bounce_pct>80 ? 'Critical' : p.bounce_pct>50 ? 'Improve' : 'Monitor';
+    const sigCls = p.conversions>5 ? 'sg' : p.conversions>0 ? 'sa' : p.bounce_pct>80 ? 'sb' : 'sw';
+    return `<tr>
+      <td><span class="pg-title">${escapeHtml(p.title)}</span></td>
+      <td class="r">${fmtNum(p.sessions)}</td>
+      <td class="r" style="color:${p.bounce_pct>70?C.terra:p.bounce_pct>50?C.ochre:C.sage}">${p.bounce_pct.toFixed(0)}%</td>
+      <td class="r">${fmtDur(p.avg_duration_s)}</td>
+      <td class="r">${p.conversions||'—'}</td>
+      <td><span class="sig ${sigCls}">${sigText}</span></td>
+    </tr>`;
+  }).join('');
+  return `<div class="slbl">Top pages <span class="bg bsm">GA4</span></div>
+    <div class="card" style="margin-bottom:14px">
+      <table class="pg-tbl">
+        <thead><tr><th>Page</th><th class="r">Sessions</th><th class="r">Bounce</th><th class="r">Avg time</th><th class="r">Conv.</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderSamplesPaid(r, ccy) {
+  if (!r.bc) return '';
+  const paid = r.bc.products_paid || [];
+  const samples = r.bc.products_samples || [];
+  const paidUnits = paid.reduce((s,p)=>s+p.units,0);
+  const sampleUnits = samples.reduce((s,p)=>s+p.units,0);
+  if (paidUnits===0 && sampleUnits===0) return '';
+  const total = paidUnits + sampleUnits;
+  const ratio = paidUnits>0 ? Math.round(sampleUnits/paidUnits) : 0;
+  const pfx = sym(r.bc.currency);
+  return `<div class="slbl">Samples vs paid orders <span class="bg bsm">BC ↻</span></div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:13px">
+        <div style="background:var(--sageL);border:1px solid rgba(122,155,124,.28);border-left:3px solid var(--sage);border-radius:5px;padding:11px 13px">
+          <div style="font-size:9.5px;color:#3D6B3F;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:500">Paid line items</div>
+          <div style="font-family:var(--fd);font-size:30px;font-weight:500;color:#2A5030;line-height:1">${paidUnits}</div>
+          <div style="font-size:10.5px;color:#3D6B3F;margin-top:4px">${pfx}${fmtNum(r.bc.paid_revenue)} ${r.bc.currency}</div>
+        </div>
+        <div style="background:var(--ochreL);border:1px solid rgba(168,120,64,.28);border-left:3px solid var(--ochre);border-radius:5px;padding:11px 13px">
+          <div style="font-size:9.5px;color:var(--ochre);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:500">Sample dispatches</div>
+          <div style="font-family:var(--fd);font-size:30px;font-weight:500;color:var(--ochre);line-height:1">${sampleUnits}</div>
+          <div style="font-size:10.5px;color:var(--ochre);margin-top:4px">$0 line items</div>
+        </div>
+        <div style="background:var(--linen);border:1px solid var(--border);border-left:3px solid var(--stone);border-radius:5px;padding:11px 13px">
+          <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:500">Ratio</div>
+          <div style="font-family:var(--fd);font-size:30px;font-weight:500;color:var(--char);line-height:1">${ratio} : 1</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px">samples per paid unit</div>
+        </div>
+      </div>
+      <div style="display:flex;height:24px;border-radius:5px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)">
+        <div style="flex:${paidUnits||1};background:linear-gradient(180deg,var(--sage) 0%,#6A8B6C 100%);display:flex;align-items:center;padding-left:10px;color:white;font-size:11px;font-weight:500;min-width:50px">${paidUnits} paid</div>
+        <div style="flex:${sampleUnits||1};background:linear-gradient(180deg,var(--ochre) 0%,#8B5F2E 100%);display:flex;align-items:center;padding-left:10px;color:white;font-size:11px;font-weight:500">${sampleUnits} samples</div>
+      </div>
+      ${paid.length > 0 ? `
+      <div style="margin-top:13px"><div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin-bottom:6px">Top paid products</div>
+        <table class="ch-tbl">
+          <thead><tr><th>Product</th><th class="r">Units</th><th class="r">Revenue</th></tr></thead>
+          <tbody>${paid.slice(0,8).map(p=>`<tr><td>${escapeHtml(p.name)}</td><td class="r">${p.units}</td><td class="r" style="color:${C.sage};font-weight:500">${pfx}${fmtNum(p.revenue)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>` : ''}
+    </div>`;
+}
+
+function renderPaidMarketing(r, ccy, region) {
+  if (!r.meta && !r.gads) return '';
+  const meta = r.meta;
+  const gads = r.gads;
+  return `<div class="slbl">Performance marketing <span class="bg bsm">Meta + Google Ads</span></div>
+    <div class="g2">
+      <div class="card">
+        <div class="ct">Meta Ads <span class="ccy">${ccy}</span></div>
+        ${meta ? `
+          <div class="pm-grid">
+            <div class="pm-card ${meta.roas && meta.roas >= 3 ? 's' : meta.roas && meta.roas >= 1.5 ? 'o' : 'r'}">
+              <div class="pm-l">ROAS</div>
+              <div class="pm-v">${meta.roas !== null ? meta.roas.toFixed(2)+'×' : '<span style="font-size:14px">no value</span>'}</div>
+              <div class="pm-d">${fmtMoney(meta.spend, ccy)} spend · ${fmtNum(meta.purchases)} purchases</div>
+            </div>
+            <div class="pm-card">
+              <div class="pm-l">CTR / CPC</div>
+              <div class="pm-v">${meta.ctr.toFixed(2)}%</div>
+              <div class="pm-d">${fmtNum(meta.clicks)} clicks · ${fmtMoney(meta.cpc, ccy)} CPC · ${fmtNum(meta.impressions)} imp</div>
+            </div>
+          </div>` : `<div class="empty-msg">No Meta Ads data for this window.</div>`}
+      </div>
+      <div class="card">
+        <div class="ct">Google Ads <span class="ccy">${ccy}</span></div>
+        ${gads ? `
+          <div class="pm-grid">
+            <div class="pm-card ${gads.roas && gads.roas >= 3 ? 's' : gads.roas && gads.roas >= 1.5 ? 'o' : 'r'}">
+              <div class="pm-l">ROAS</div>
+              <div class="pm-v">${gads.roas !== null ? gads.roas.toFixed(2)+'×' : '<span style="font-size:14px">no value</span>'}</div>
+              <div class="pm-d">${fmtMoney(gads.spend, ccy)} spend · ${fmtNum(gads.conversions)} conv · ${fmtMoney(gads.conversion_value, ccy)} value</div>
+            </div>
+            <div class="pm-card">
+              <div class="pm-l">CTR / CPC</div>
+              <div class="pm-v">${gads.ctr.toFixed(2)}%</div>
+              <div class="pm-d">${fmtNum(gads.clicks)} clicks · ${fmtMoney(gads.cpc, ccy)} CPC · ${fmtNum(gads.impressions)} imp</div>
+            </div>
+          </div>` : `<div class="empty-msg">No Google Ads data for this window.</div>`}
+      </div>
+    </div>`;
+}
+
+function renderKlaviyo(r) {
+  if (!r.klaviyo) return '';
+  const k = r.klaviyo;
+  if (k.campaigns.length === 0) {
+    return `<div class="slbl">Klaviyo email <span class="bg bsm">no named campaigns this window</span></div>
+      <div class="card" style="margin-bottom:14px"><div class="empty-msg">No named campaigns were sent in this date window.</div></div>`;
+  }
+  return `<div class="slbl">Klaviyo email <span class="bg bsm">${k.campaigns.length} campaign${k.campaigns.length===1?'':'s'}</span></div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="kv-grid-3">
+        <div class="kv-mini"><div class="kv-mini-l">Recipients</div><div class="kv-mini-v">${fmtNum(k.total_recipients)}</div></div>
+        <div class="kv-mini o"><div class="kv-mini-l">Open rate</div><div class="kv-mini-v">${k.weighted_open.toFixed(1)}%</div></div>
+        <div class="kv-mini"><div class="kv-mini-l">Click rate</div><div class="kv-mini-v">${k.weighted_click.toFixed(2)}%</div></div>
+      </div>
+      <table class="ch-tbl">
+        <thead><tr><th>Campaign</th><th>Subject</th><th>Sent</th><th class="r">Recip.</th><th class="r">Open</th><th class="r">Click</th></tr></thead>
+        <tbody>${k.campaigns.map(c => `<tr>
+          <td style="font-weight:500">${escapeHtml(c.name)}</td>
+          <td style="font-size:10.5px;color:${C.mid};max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(c.subject)}</td>
+          <td style="color:${C.muted}">${c.send_date}</td>
+          <td class="r">${fmtNum(c.recipients)}</td>
+          <td class="r" style="color:${c.open_rate>40?C.sage:c.open_rate>20?C.ochre:C.terra};font-weight:500">${c.open_rate.toFixed(1)}%</td>
+          <td class="r" style="color:${c.click_rate>3?C.sage:c.click_rate>1?C.ochre:C.terra};font-weight:500">${c.click_rate.toFixed(2)}%</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderAbandonedCarts(r, ccy) {
+  if (!r.bc?.abandoned_carts?.length) return '';
+  const carts = r.bc.abandoned_carts;
+  const total = carts.reduce((s,c)=>s+c.value,0);
+  const pfx = sym(r.bc.currency);
+  return `<div class="slbl">Abandoned carts <span class="bg bsm">${carts.length} cart${carts.length===1?'':'s'} · ${pfx}${fmtNum(total)}</span></div>
+    <div class="card" style="margin-bottom:14px">
+      <table class="ch-tbl">
+        <thead><tr><th>Date</th><th>Order #</th><th class="r">Items</th><th class="r">Value</th></tr></thead>
+        <tbody>${carts.map(c=>`<tr>
+          <td style="color:${C.muted}">${c.created}</td>
+          <td style="font-size:11px;color:${C.muted}">#${c.order_id}</td>
+          <td class="r">${c.items}</td>
+          <td class="r" style="color:${C.terra};font-weight:500">${pfx}${fmtNum(c.value)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderGlobalView(p) {
+  // Convert AU to USD for combined view
+  const au = p.au, us = p.us;
+  const auBC_usd = au.bc ? au.bc.paid_revenue * p.fx_aud_usd : 0;
+  const usBC = us.bc?.paid_revenue || 0;
+  const combinedBC = auBC_usd + usBC;
+  const auGA4_usd = (au.ga4?.daily?.total_revenue || 0) * p.fx_aud_usd;
+  const usGA4 = us.ga4?.daily?.total_revenue || 0;
+  const combinedGA4 = auGA4_usd + usGA4;
+  
+  return `<div id="view-gl" class="view">
+    <div class="vh gl">
+      <div>
+        <div class="vht">Global</div>
+        <div class="vhs">AU + US combined · ${p.window.start} → ${p.window.end} · AU converted to USD at ${p.fx_aud_usd}</div>
+      </div>
+      <div class="bgs">
+        <span class="bg bgl">Global</span>
+        <span class="bg bsm">All sources ↻</span>
+      </div>
+    </div>
+    <div class="kgrid">
+      ${card('sand', 'AU GA4 revenue', `${sym('AUD')}${fmtNum(au.ga4?.daily?.total_revenue || 0)}`, `AUD · ${au.ga4?.daily?.total_transactions || 0} txns`)}
+      ${card('gold', 'US GA4 revenue', `${sym('USD')}${fmtNum(us.ga4?.daily?.total_revenue || 0)}`, `USD · ${us.ga4?.daily?.total_transactions || 0} txns`)}
+      ${card('sage', 'Combined sessions', fmtNum((au.ga4?.daily?.total_sessions || 0) + (us.ga4?.daily?.total_sessions || 0)), `AU ${fmtNum(au.ga4?.daily?.total_sessions||0)} · US ${fmtNum(us.ga4?.daily?.total_sessions||0)}`)}
+      ${card('gold', 'AU BC confirmed', `${sym('AUD')}${fmtNum(au.bc?.paid_revenue || 0)}`, `${au.bc?.paid_orders || 0} orders`)}
+      ${card('gold', 'US BC confirmed', `${sym('USD')}${fmtNum(us.bc?.paid_revenue || 0)}`, `${us.bc?.paid_orders || 0} orders`)}
+      ${card('terra', 'Combined USD eq.', `${sym('USD')}${fmtNum(combinedBC)}`, 'BC paid revenue', 'r')}
+    </div>
+    <div class="provenance">
+      <div class="provenance-h">Data provenance</div>
+      <div class="provenance-b">
+        Pulled from Supermetrics on <b>${new Date(p.refreshed_at).toLocaleString()}</b> with explicit <code>store_hash</code> dimension to confirm routing.
+        <b>BC AU</b> = <code>c94ae9fd-…</code> → store <code>${au.bc?.store_hash || '?'}</code> (${au.bc?.currency || '?'}).
+        <b>BC US</b> = <code>e449ed10-…</code> → store <code>${us.bc?.store_hash || '?'}</code> (${us.bc?.currency || '?'}) — note this account is mislabeled "BigCommerceAU.2" in the Supermetrics directory but returns the correct US store.
+        Routing audit: AU ${au.bc?.routing_ok === true ? '✓' : '⚠'} / US ${us.bc?.routing_ok === true ? '✓' : '⚠'}.
+        FX rate AUD→USD: ${p.fx_aud_usd}.
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================================
+// Utilities
+// ============================================================================
+
+function fmtNum(n) {
+  if (n === null || n === undefined) return '—';
+  if (Math.abs(n) >= 1000000) return (n/1000000).toFixed(1)+'M';
+  if (Math.abs(n) >= 10000) return (n/1000).toFixed(1)+'k';
+  return Math.round(n).toLocaleString();
+}
+function fmtMoney(n, ccy) {
+  if (n === null || n === undefined) return '—';
+  return sym(ccy) + fmtNum(n);
+}
+function fmtDur(s) {
+  if (!s) return '—';
+  s = Math.round(s);
+  if (s < 60) return s+'s';
+  const m = Math.floor(s/60); const r = s%60;
+  return m+'m '+String(r).padStart(2,'0')+'s';
+}
+function sym(ccy) { return ccy === 'AUD' ? 'A$' : '$'; }
+function pct(n) { return n.toFixed(1); }
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+init();
+</script>
+</body>
+</html>

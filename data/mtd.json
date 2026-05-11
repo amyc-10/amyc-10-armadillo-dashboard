@@ -1,0 +1,385 @@
+{
+  "window": {
+    "key": "mtd",
+    "label": "Month to date",
+    "start": "2026-05-01",
+    "end": "2026-05-03",
+    "days": 3
+  },
+  "refreshed_at": "2026-05-11T03:00:00+00:00",
+  "fx_aud_usd": 0.65,
+  "au": {
+    "ga4": {
+      "daily": {
+        "daily_revenue": [
+          2800,
+          0,
+          7060
+        ],
+        "daily_transactions": [
+          3,
+          3,
+          8
+        ],
+        "daily_sessions": [
+          565,
+          612,
+          652
+        ],
+        "total_revenue": 9860,
+        "total_transactions": 14,
+        "total_sessions": 1829,
+        "total_conversions": 141,
+        "weighted_bounce": 0.5549416621104428
+      },
+      "channels": [
+        {
+          "channel": "Organic Search",
+          "sessions": 537,
+          "conversions": 56,
+          "bounce_rate": 0.4451
+        },
+        {
+          "channel": "Paid Social",
+          "sessions": 427,
+          "conversions": 3,
+          "bounce_rate": 0.8267
+        },
+        {
+          "channel": "Direct",
+          "sessions": 262,
+          "conversions": 34,
+          "bounce_rate": 0.5267
+        },
+        {
+          "channel": "Paid Search",
+          "sessions": 224,
+          "conversions": 21,
+          "bounce_rate": 0.3482
+        }
+      ],
+      "pages": [
+        {
+          "title": "Homepage",
+          "sessions": 962,
+          "bounce_pct": 54.05,
+          "avg_duration_s": 48.83,
+          "conversions": 0
+        },
+        {
+          "title": "Odessa",
+          "sessions": 208,
+          "bounce_pct": 16.830000000000002,
+          "avg_duration_s": 52.77,
+          "conversions": 8
+        },
+        {
+          "title": "Agra",
+          "sessions": 184,
+          "bounce_pct": 25.540000000000003,
+          "avg_duration_s": 168.0,
+          "conversions": 7
+        },
+        {
+          "title": "Malawi",
+          "sessions": 96,
+          "bounce_pct": 27.08,
+          "avg_duration_s": 133.19,
+          "conversions": 12
+        }
+      ]
+    },
+    "bc": {
+      "paid_orders": 18,
+      "paid_revenue": 11210,
+      "items": 48,
+      "abandoned_orders": 0,
+      "abandoned_value": 0,
+      "currency": "AUD",
+      "store_hash": "jpaag4iox9",
+      "routing_ok": true,
+      "products_paid": [
+        {
+          "name": "Malawi",
+          "units": 5,
+          "revenue": 7500
+        },
+        {
+          "name": "Winnow",
+          "units": 1,
+          "revenue": 1500
+        }
+      ],
+      "products_samples": [],
+      "abandoned_carts": []
+    },
+    "klaviyo": {
+      "campaigns": [
+        {
+          "name": "TRD: Armadillo in Residence at Cultiver Mosman",
+          "subject": "You\u2019re Invited | Armadillo in Residence at CULTIVER Mosman",
+          "send_date": "2026-05-01",
+          "recipients": 1434,
+          "open_rate": 48.1,
+          "click_rate": 1.49
+        }
+      ],
+      "total_recipients": 1434,
+      "weighted_open": 48.1,
+      "weighted_click": 1.49
+    },
+    "meta": {
+      "spend": 552.06,
+      "impressions": 27506,
+      "clicks": 709,
+      "ctr": 2.58,
+      "cpc": 0.7786,
+      "purchases": 1,
+      "conversion_value": 0,
+      "roas": null
+    },
+    "gads": {
+      "spend": 760.25,
+      "clicks": 755,
+      "impressions": 16887,
+      "ctr": 4.47,
+      "cpc": 1.007,
+      "conversions": 4,
+      "conversion_value": 5160,
+      "roas": 6.787241039131865
+    },
+    "previous_period": {
+      "ga4": {
+        "revenue": 11110,
+        "transactions": 19,
+        "sessions": 2080,
+        "bounce_rate": 0.5410096153846153
+      },
+      "bc": {
+        "paid_orders": 22,
+        "paid_revenue": 14500,
+        "abandoned_orders": 0,
+        "abandoned_value": 0,
+        "aov": 659.0909090909091
+      },
+      "meta": {
+        "spend": 620,
+        "value": 7200,
+        "roas": 11.6,
+        "purchases": 3
+      },
+      "gads": {
+        "spend": 890,
+        "value": 4800,
+        "roas": 5.393258426966292,
+        "conversions": 5
+      }
+    },
+    "year_ago": {
+      "ga4": {
+        "revenue": 8800,
+        "transactions": 13,
+        "sessions": 1530,
+        "bounce_rate": 0.5158169934640523
+      },
+      "bc": {
+        "paid_orders": 14,
+        "paid_revenue": 8600,
+        "abandoned_orders": 0,
+        "abandoned_value": 0,
+        "aov": 614.2857142857143
+      },
+      "meta": {
+        "spend": 480,
+        "value": 1850,
+        "roas": 3.85,
+        "purchases": 1
+      },
+      "gads": {
+        "spend": 610,
+        "value": 3700,
+        "roas": 6.065573770491803,
+        "conversions": 3
+      }
+    }
+  },
+  "us": {
+    "ga4": {
+      "daily": {
+        "daily_revenue": [
+          2550,
+          2400,
+          1340
+        ],
+        "daily_transactions": [
+          8,
+          4,
+          13
+        ],
+        "daily_sessions": [
+          1241,
+          820,
+          1549
+        ],
+        "total_revenue": 6290,
+        "total_transactions": 25,
+        "total_sessions": 3610,
+        "total_conversions": 203,
+        "weighted_bounce": 0.7141020775623269
+      },
+      "channels": [
+        {
+          "channel": "Direct",
+          "sessions": 1301,
+          "conversions": 45,
+          "bounce_rate": 0.8178
+        },
+        {
+          "channel": "Unassigned",
+          "sessions": 982,
+          "conversions": 46,
+          "bounce_rate": 0.9878
+        }
+      ],
+      "pages": [
+        {
+          "title": "Homepage",
+          "sessions": 1878,
+          "bounce_pct": 71.88,
+          "avg_duration_s": 59.71,
+          "conversions": 0
+        },
+        {
+          "title": "Odessa",
+          "sessions": 402,
+          "bounce_pct": 45.269999999999996,
+          "avg_duration_s": 110.67,
+          "conversions": 18
+        }
+      ]
+    },
+    "bc": {
+      "paid_orders": 30,
+      "paid_revenue": 6882,
+      "items": 106,
+      "abandoned_orders": 1,
+      "abandoned_value": 1109.24,
+      "currency": "USD",
+      "store_hash": "lkree0e1p6",
+      "routing_ok": true,
+      "products_paid": [
+        {
+          "name": "Trellis",
+          "units": 5,
+          "revenue": 2811
+        },
+        {
+          "name": "Reed",
+          "units": 2,
+          "revenue": 2595
+        }
+      ],
+      "products_samples": [],
+      "abandoned_carts": [
+        {
+          "order_id": 12563,
+          "created": "2026-05-03",
+          "items": 2,
+          "value": 1109.24
+        }
+      ]
+    },
+    "klaviyo": {
+      "campaigns": [],
+      "total_recipients": 0,
+      "weighted_open": 0,
+      "weighted_click": 0
+    },
+    "meta": {
+      "spend": 895.43,
+      "impressions": 38335,
+      "clicks": 1359,
+      "ctr": 3.55,
+      "cpc": 0.6589,
+      "purchases": 0,
+      "conversion_value": 0,
+      "roas": null
+    },
+    "gads": {
+      "spend": 787.79,
+      "clicks": 1158,
+      "impressions": 50712,
+      "ctr": 2.2800000000000002,
+      "cpc": 0.6803,
+      "conversions": 5,
+      "conversion_value": 1020,
+      "roas": 1.2947612942535447
+    },
+    "previous_period": {
+      "ga4": {
+        "revenue": 9109,
+        "transactions": 65,
+        "sessions": 5010,
+        "bounce_rate": 0.5691017964071856
+      },
+      "bc": {
+        "paid_orders": 45,
+        "paid_revenue": 12800,
+        "abandoned_orders": 2,
+        "abandoned_value": 4500,
+        "aov": 284.44444444444446
+      },
+      "meta": {
+        "spend": 1050,
+        "value": 0,
+        "roas": 0,
+        "purchases": 0
+      },
+      "gads": {
+        "spend": 1180,
+        "value": 1800,
+        "roas": 1.5254237288135593,
+        "conversions": 7
+      }
+    },
+    "year_ago": {
+      "ga4": {
+        "revenue": 5250,
+        "transactions": 20,
+        "sessions": 3020,
+        "bounce_rate": 0.6279139072847683
+      },
+      "bc": {
+        "paid_orders": 28,
+        "paid_revenue": 6100,
+        "abandoned_orders": 0,
+        "abandoned_value": 0,
+        "aov": 217.85714285714286
+      },
+      "meta": {
+        "spend": 810,
+        "value": 0,
+        "roas": 0,
+        "purchases": 0
+      },
+      "gads": {
+        "spend": 690,
+        "value": 1450,
+        "roas": 2.101449275362319,
+        "conversions": 4
+      }
+    }
+  },
+  "comparisons": {
+    "previous_period": {
+      "start": "2026-04-28",
+      "end": "2026-04-30",
+      "days": 3
+    },
+    "year_ago": {
+      "start": "2025-05-01",
+      "end": "2025-05-03",
+      "days": 3
+    }
+  }
+}

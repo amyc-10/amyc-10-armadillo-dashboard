@@ -1,0 +1,19 @@
+{
+  "refreshed_at": "2026-05-11T03:00:00+00:00",
+  "today": "2026-05-11",
+  "windows": [
+    {
+      "key": "mtd",
+      "label": "Month to date",
+      "start": "2026-05-01",
+      "end": "2026-05-03",
+      "days": 3
+    }
+  ],
+  "daily_grain": {
+    "available": true,
+    "lookback_days": 14,
+    "from": "2026-04-28",
+    "to": "2026-05-11"
+  }
+}
